@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuoteVault | Firebase App</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-quote-left"></i> QuoteVault</h1>
+            <p>Share your favorite quotes with the world</p>
+        </header>
+
+        <!-- Input Form -->
+        <div class="quote-form">
+            <input type="text" id="quoteInput" placeholder="Enter a new quote...">
+            <input type="text" id="authorInput" placeholder="Author Name">
+            <button id="submit-btn">Add Quote</button>
+        </div>
+
+        <!-- Quotes List -->
+        <div id="quotes-list" class="quotes-container">
+            <!-- Quotes will appear here dynamically -->
+        </div>
+    </div>
+
+    <!-- Firebase SDKs (Modular v9) -->
+    <script ref="app.js"></script>
+</body>
+</html>
