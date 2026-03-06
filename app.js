@@ -1,103 +1,99 @@
-// Import the functions you need from the SDKs you need
-import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
-import { 
-    getFirestore, 
-    collection, 
-    addDoc, 
-    onSnapshot, 
-    deleteDoc, 
-    doc, 
-    updateDoc, 
-    increment,
-    query,
-    orderBy
-} from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
-
-// --- REPLACE WITH YOUR FIREBASE CONFIG ---
+// 1. FIREBASE CONFIGURATION
+// Replace this object with your actual Firebase project config
 const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT_ID.appspot.com",
-  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-  appId: "YOUR_APP_ID"
+    apiKey: "YOUR_API_KEY",
+    authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+    projectId: "YOUR_PROJECT_ID",
+    storageBucket: "YOUR_PROJECT_ID.appspot.com",
+    messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+    appId: "YOUR_APP_ID"
 };
 
 // Initialize Firebase
-const app = initializeApp(firebaseConfig);
-const db = getFirestore();
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
 
-// Select DOM elements
-const quoteInput = document.getElementById('quoteInput');
-const authorInput = document.getElementById('authorInput');
-const submitBtn = document.getElementById('submit-btn');
+// 2. DOM ELEMENTS
+const quoteText = document.getElementById('quote-text');
+const quoteAuthor = document.getElementById('quote-author');
+const newQuoteBtn = document.getElementById('new-quote-btn');
+const addQuoteForm = document.getElementById('add-quote-form');
 const quotesList = document.getElementById('quotes-list');
 
-// 1. Add Quote Function
-submitBtn.addEventListener('click', async () => {
-    const quote = quoteInput.value.trim();
-    const author = authorInput.value.trim();
-
-    if (quote === "" || author === "") {
-        alert("Please fill in both fields");
-        return;
-    }
-
+// 3. FETCH RANDOM QUOTE
+async function getQuote() {
     try {
-        await addDoc(collection(db, "quotes"), {
-            text: quote,
-            author: author,
-            likes: 0,
-            createdAt: new Date()
+        // Get a reference to the 'quotes' collection
+        const snapshot = await db.collection('quotes').get();
+        
+        if (snapshot.empty) {
+            quoteText.innerText = "No quotes found in database yet!";
+            quoteAuthor.innerText = "";
+            return;
+        }
+
+        // Convert snapshot to array
+        const quotes = [];
+        snapshot.forEach(doc => {
+            quotes.push(doc.data());
         });
-        
-        // Clear inputs
-        quoteInput.value = "";
-        authorInput.value = "";
-    } catch (e) {
-        console.error("Error adding document: ", e);
-        alert("Error adding quote");
+
+        // Pick a random quote
+        const randomIndex = Math.floor(Math.random() * quotes.length);
+        const randomQuote = quotes[randomIndex];
+
+        // Update UI
+        quoteText.innerText = randomQuote.text;
+        quoteAuthor.innerText = `- ${randomQuote.author}`;
+
+    } catch (error) {
+        console.error("Error fetching quote:", error);
+        quoteText.innerText = "Error loading quote.";
+    }
+}
+
+// 4. ADD NEW QUOTE
+addQuoteForm.addEventListener('submit', async (e) => {
+    e.preventDefault(); // Stop page reload
+
+    const text = document.getElementById('input-text').value;
+    const author = document.getElementById('input-author').value;
+
+    if(text && author) {
+        try {
+            // Add to Firestore
+            await db.collection('quotes').add({
+                text: text,
+                author: author,
+                timestamp: firebase.firestore.FieldValue.serverTimestamp()
+            });
+
+            // Clear inputs
+            document.getElementById('input-text').value = '';
+            document.getElementById('input-author').value = '';
+
+            // Add to the local list UI
+            addQuoteToList(text, author);
+
+            // Show success message (optional)
+            alert("Quote added successfully!");
+
+        } catch (error) {
+            console.error("Error adding quote: ", error);
+            alert("Error adding quote. Check console.");
+        }
     }
 });
 
-// 2. Fetch & Display Quotes (Real-time)
-const q = query(collection(db, "quotes"), orderBy("createdAt", "desc"));
+// Helper: Add to the bottom list
+function addQuoteToList(text, author) {
+    const li = document.createElement('li');
+    li.innerHTML = `<strong>${author}:</strong> "${text}"`;
+    quotesList.prepend(li); // Add to top of list
+}
 
-onSnapshot(q, (snapshot) => {
-    quotesList.innerHTML = ""; // Clear current list
-    
-    snapshot.forEach((doc) => {
-        const data = doc.data();
-        const quoteCard = document.createElement('div');
-        quoteCard.classList.add('quote-card');
-        
-        quoteCard.innerHTML = `
-            <div class="quote-text">"${data.text}"</div>
-            <span class="quote-author">- ${data.author}</span>
-            <div class="card-actions">
-                <button class="action-btn like-btn" onclick="likeQuote('${doc.id}', ${data.likes})">
-                    <i class="fas fa-heart"></i> ${data.likes}
-                </button>
-                <button class="action-btn delete" onclick="deleteQuote('${doc.id}')">
-                    <i class="fas fa-trash"></i> Delete
-                </button>
-            </div>
-        `;
-        quotesList.appendChild(quoteCard);
-    });
-});
+// 5. EVENT LISTENERS
+newQuoteBtn.addEventListener('click', getQuote);
 
-// 3. Delete Quote Function
-window.deleteQuote = async (id) => {
-    if(confirm("Are you sure you want to delete this quote?")) {
-        await deleteDoc(doc(db, "quotes", id));
-    }
-};
-
-// 4. Like Quote Function
-window.likeQuote = async (id, currentLikes) => {
-    const quoteRef = doc(db, "quotes", id);
-    await updateDoc(quoteRef, {
-        likes: increment(1)
-    });
-};
+// Load a quote on startup
+getQuote();

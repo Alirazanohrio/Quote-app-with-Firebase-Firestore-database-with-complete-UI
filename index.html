@@ -3,35 +3,51 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>QuoteVault | Firebase App</title>
+    <title>Firebase Quote App</title>
     <link rel="stylesheet" href="style.css">
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
 <body>
 
     <div class="container">
         <header>
-            <h1><i class="fas fa-quote-left"></i> QuoteVault</h1>
-            <p>Share your favorite quotes with the world</p>
+            <h1>Quote Generator</h1>
         </header>
 
-        <!-- Input Form -->
-        <div class="quote-form">
-            <input type="text" id="quoteInput" placeholder="Enter a new quote...">
-            <input type="text" id="authorInput" placeholder="Author Name">
-            <button id="submit-btn">Add Quote</button>
+        <!-- Quote Display Card -->
+        <div class="quote-card" id="quote-card">
+            <div class="icon">❝</div>
+            <p id="quote-text">Loading quote...</p>
+            <h3 id="quote-author">- Author</h3>
         </div>
 
-        <!-- Quotes List -->
-        <div id="quotes-list" class="quotes-container">
-            <!-- Quotes will appear here dynamically -->
+        <button id="new-quote-btn" class="btn btn-primary">Get New Quote</button>
+
+        <hr>
+
+        <!-- Add Quote Form -->
+        <div class="form-section">
+            <h3>Share a Quote</h3>
+            <form id="add-quote-form">
+                <input type="text" id="input-text" placeholder="Enter quote text..." required>
+                <input type="text" id="input-author" placeholder="Enter author name..." required>
+                <button type="submit" class="btn btn-secondary">Submit Quote</button>
+            </form>
+        </div>
+
+        <!-- Recent Quotes List -->
+        <div class="recent-quotes">
+            <h3>Recent Additions</h3>
+            <ul id="quotes-list">
+                <!-- Quotes will be injected here via JS -->
+            </ul>
         </div>
     </div>
 
-    <!-- Firebase SDKs (Modular v9) -->
-    <script ref="app.js"></script>
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script src="script.js"></script>
 </body>
 </html>
